@@ -6,6 +6,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * "/pt/..." is redirected back to the root, to keep one address per page.
  */
 export function proxy(request: NextRequest) {
+  // Pages are only ever read. Vercel Analytics posts its events to this domain, on paths that must not be rewritten.
+  if (request.method !== "GET" && request.method !== "HEAD") return;
+
   const { pathname } = request.nextUrl;
   if (pathname === "/en" || pathname.startsWith("/en/")) return;
   // Preview images are generated under /pt/... (where the route lives) and linked there.
@@ -21,6 +24,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, the app icons and anything with a file extension (public/ assets).
-  matcher: ["/((?!_next|icon|apple-icon|sitemap.xml|robots.txt|.*\\..*).*)"],
+  // Skip Next and Vercel internals, the app icons and anything with a file extension (public/ assets).
+  matcher: ["/((?!_next|_vercel|icon|apple-icon|sitemap.xml|robots.txt|.*\\..*).*)"],
 };
